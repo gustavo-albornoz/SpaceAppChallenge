@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: ares-backend
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ares_db?tcpKeepAlive=true
+    username: astronauta
+    password: misionmars
+    hikari:
+      # Renueva conexiones seguido y las "pinguea" para descartar las muertas
+      # (p. ej. despues de que la notebook entra en suspension).
+      max-lifetime: 300000      # 5 min
+      keepalive-time: 60000     # 1 min
+      connection-timeout: 10000 # 10 s
+      validation-timeout: 3000  # 3 s
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false

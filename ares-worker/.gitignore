@@ -1,0 +1,10 @@
+# Entorno virtual y cache de Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# DTM de HiRISE (1.8 GB, supera el limite de 100 MB de GitHub)
+JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif
+
+.env*
