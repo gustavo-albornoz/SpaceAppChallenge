@@ -1,0 +1,8 @@
+numpy>=1.24
+rasterio>=1.3
+geopandas>=0.14
+shapely>=2.0        # etl_recursos.py usa shapely.to_wkb (2.0+)
+pyproj>=3.6
+SQLAlchemy>=2.0
+GeoAlchemy2>=0.14   # GeoDataFrame.to_postgis lo necesita
+psycopg2-binary>=2.9
