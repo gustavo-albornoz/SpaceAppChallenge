@@ -153,6 +153,86 @@ function PanelRuta({ puntos, ruta, error, cargando, refugios, onRefugios, onLimp
   );
 }
 
+// Muestra de color para la leyenda: relleno (con su opacidad) o línea.
+function Muestra({ color, opacidad = 1, borde, linea, circulo }) {
+  const base = { flex: '0 0 auto', width: 22, display: 'inline-block' };
+  if (linea) {
+    return <span style={{ ...base, height: 4, borderRadius: 2, background: color, opacity: opacidad }} />;
+  }
+  return (
+    <span style={{
+      ...base, height: circulo ? 12 : 14, width: circulo ? 12 : 22, margin: circulo ? '0 5px' : 0,
+      borderRadius: circulo ? '50%' : 3, background: color, opacity: opacidad,
+      border: borde ? `${circulo ? 2 : 1}px solid ${borde}` : 'none', boxSizing: 'border-box',
+    }} />
+  );
+}
+
+function FilaLeyenda({ children, texto, detalle }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '5px 0' }}>
+      <span style={{ display: 'flex', gap: 3, width: 48, justifyContent: 'center' }}>{children}</span>
+      <span>
+        {texto}
+        {detalle && <span style={{ opacity: 0.6 }}> · {detalle}</span>}
+      </span>
+    </div>
+  );
+}
+
+// Referencias de colores del mapa (abajo a la izquierda).
+function Leyenda() {
+  const [abierta, setAbierta] = useState(true);
+  return (
+    <div style={{
+      position: 'absolute', bottom: 20, left: 10, zIndex: 1000, width: 250, maxWidth: 'calc(100% - 20px)', boxSizing: 'border-box',
+      background: 'rgba(20,20,20,0.85)', color: '#eee', padding: '8px 12px',
+      borderRadius: 6, font: '12.5px system-ui, sans-serif',
+    }}>
+      <button
+        onClick={() => setAbierta(!abierta)}
+        style={{ all: 'unset', cursor: 'pointer', fontWeight: 600, display: 'block', width: '100%' }}
+        aria-expanded={abierta}
+      >
+        Referencias {abierta ? '▾' : '▸'}
+      </button>
+      {abierta && (
+        <div style={{ marginTop: 4 }}>
+          <FilaLeyenda texto="Pendiente extrema" detalle="> 15°">
+            <Muestra color={COLORES.pendiente_extrema} opacidad={0.85} />
+          </FilaLeyenda>
+          <FilaLeyenda texto="Roca grande" detalle="≥ 1 m de alto">
+            <Muestra color={COLORES.roca_grande} opacidad={0.85} />
+          </FilaLeyenda>
+          <FilaLeyenda texto="Refugio de radiación" detalle="alto / medio">
+            <Muestra color={COLORES.refugio} opacidad={0.6} borde={COLORES.refugio} />
+            <Muestra color="rgba(0,224,90,0.3)" borde={COLORES.refugio} />
+          </FilaLeyenda>
+          <FilaLeyenda texto="Ruta calculada">
+            <Muestra color="#00c8ff" linea />
+          </FilaLeyenda>
+          <FilaLeyenda texto="Inicio / destino">
+            <Muestra color="#00c8ff" borde="#fff" circulo />
+            <Muestra color="#ff00c8" borde="#fff" circulo />
+          </FilaLeyenda>
+          <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.15)' }}>
+            <div style={{
+              height: 8, borderRadius: 2, marginBottom: 3,
+              background: 'linear-gradient(to right, rgba(255,0,0,0.15), rgba(255,0,0,0.85))',
+            }} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', opacity: 0.6, fontSize: 11.5 }}>
+              <span>pocos obstáculos</span><span>muchos</span>
+            </div>
+            <div style={{ opacity: 0.6, fontSize: 11.5, marginTop: 2 }}>
+              Con zoom lejano, la intensidad indica la densidad en cada celda
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function MapComponent() {
   const [geoData, setGeoData] = useState(null);
   const [puntos, setPuntos] = useState([]); // [[lat, lon], ...]
@@ -201,6 +281,7 @@ export default function MapComponent() {
       onRefugios={(r) => actualizar(puntos, r)}
       onLimpiar={() => actualizar([], refugios)}
     />
+    <Leyenda />
     <MapContainer
       center={CENTRO_JEZERO}
       zoom={13}
